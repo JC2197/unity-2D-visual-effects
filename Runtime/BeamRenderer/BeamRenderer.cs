@@ -28,7 +28,7 @@ namespace JoeConticello.VisualEffects
         [Tooltip("World-space start point expressed as local offset from this object (target/end).")]
         [SerializeField] private Vector2 startOffset = new Vector2(0f, 10f);
 
-        [Tooltip("Base tint. Alpha is driven by animation phases.")]
+        [Tooltip("Base tint. Its alpha is multiplied by the animation phase alpha.")]
         [SerializeField] private Color tint = Color.white;
 
         [Header("Vertex Sprites")]
@@ -147,7 +147,7 @@ namespace JoeConticello.VisualEffects
                 if (spriteMaterial != null)
                     sr.material = spriteMaterial;
 
-                ApplyColor(sr, WithAlpha(tint, 0f));
+                ApplyColor(sr, WithPhaseAlpha(tint, 0f));
                 pieces.Add(sr);
             }
         }
@@ -211,7 +211,7 @@ namespace JoeConticello.VisualEffects
             for (int i = 0; i < effectiveFadeFrames; i++)
             {
                 float alpha = 1f - ((i + 1f) / effectiveFadeFrames);
-                Color c = WithAlpha(tint, alpha);
+                Color c = WithPhaseAlpha(tint, alpha);
 
                 for (int j = 0; j < total; j++)
                     ApplyColor(pieces[j], c);
@@ -292,10 +292,10 @@ namespace JoeConticello.VisualEffects
         private void ShowAll()
         {
             for (int i = 0; i < pieces.Count; i++)
-                ApplyColor(pieces[i], WithAlpha(tint, 1f));
+                ApplyColor(pieces[i], WithPhaseAlpha(tint, 1f));
 
-            if (originVertex != null) ApplyColor(originVertex, WithAlpha(tint, 1f));
-            if (targetVertex != null) ApplyColor(targetVertex, WithAlpha(tint, 1f));
+            if (originVertex != null) ApplyColor(originVertex, WithPhaseAlpha(tint, 1f));
+            if (targetVertex != null) ApplyColor(targetVertex, WithPhaseAlpha(tint, 1f));
 
             if (frames != null && frames.Length > 0)
                 SetBodyFrame(0);
@@ -308,9 +308,9 @@ namespace JoeConticello.VisualEffects
                 pieces[i].sprite = sprite;
         }
 
-        private static Color WithAlpha(Color c, float a)
+        private static Color WithPhaseAlpha(Color c, float a)
         {
-            c.a = a;
+            c.a *= a;
             return c;
         }
 
@@ -340,7 +340,7 @@ namespace JoeConticello.VisualEffects
             if (mat != null)
                 sr.material = mat;
 
-            ApplyColor(sr, WithAlpha(tint, 0f));
+            ApplyColor(sr, WithPhaseAlpha(tint, 0f));
             return sr;
         }
 
