@@ -49,9 +49,6 @@ namespace JoeConticello.VisualEffects
         [SerializeField] private string sortingLayerName = "Default";
         [SerializeField] private int sortingOrder = 10;
 
-        [Tooltip("Shader tint property name. Use _Color for built-in sprite shaders.")]
-        [SerializeField] private string tintPropertyName = "_Color";
-
         [Header("Animation")]
         [Tooltip("Frames per second for body animation during hold.")]
         [SerializeField] private float fps = 10f;
@@ -78,7 +75,6 @@ namespace JoeConticello.VisualEffects
         private readonly List<SpriteRenderer> pieces = new List<SpriteRenderer>();
         private SpriteRenderer originVertex;
         private SpriteRenderer targetVertex;
-        private MaterialPropertyBlock mpb;
 
         private Transform beamRoot;
         private float cachedSegmentHeight;
@@ -94,8 +90,6 @@ namespace JoeConticello.VisualEffects
                 Destroy(gameObject);
                 return;
             }
-
-            mpb = new MaterialPropertyBlock();
 
             if (usePoints)
                 ResolvePoints();
@@ -320,14 +314,14 @@ namespace JoeConticello.VisualEffects
             return c;
         }
 
+        // Sprite shaders multiply vertex color by the material tint, so the beam tint goes
+        // through SpriteRenderer.color only; also writing the material tint would square it.
         private void ApplyColor(SpriteRenderer sr, Color c)
         {
             if (alphaMultiplier < 1f)
                 c.a *= alphaMultiplier;
 
             sr.color = c;
-            mpb.SetColor(tintPropertyName, c);
-            sr.SetPropertyBlock(mpb);
         }
 
         private SpriteRenderer SpawnVertex(string goName, Transform parent, Vector3 localPos, Sprite sprite, float angle)
